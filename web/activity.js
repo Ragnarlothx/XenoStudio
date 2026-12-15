@@ -90,6 +90,14 @@ window.createActivityPanel = (names, agentKeys, formatTime) => {
     });
   }
 
+  function copyTrace(reply, button) {
+    const body = reply.steps.map(step => '### ' + (kinds[step.kind] || step.kind) + '\n' + step.text).join('\n\n');
+    const text = names[reply.msg.who] + (reply.msg.ts > 0 ? ' · ' + formatTime(reply.msg.ts) : '') + '\n\n' + (body || '(no activity saved)');
+    const flash = () => { if (!button) return; const prev = button.textContent; button.textContent = 'Copied'; setTimeout(() => { button.textContent = prev; }, 1200); };
+    if (navigator.clipboard?.writeText) navigator.clipboard.writeText(text).then(flash).catch(() => {});
+    else flash();
+  }
+
   function savedSteps(msg) {
     if (Array.isArray(msg.trace) && msg.trace.length) {
       return msg.trace.filter(step => Object.hasOwn(kinds, step.kind)).map(step => ({ ...step }));
@@ -105,6 +113,13 @@ window.createActivityPanel = (names, agentKeys, formatTime) => {
       !msg.doneTs && msg.trace?.length ? 'Interrupted' : '';
     duration.textContent = msg.doneTs > 0 && msg.ts > 0 ? elapsed(msg.doneTs - msg.ts) : '';
     if (reply === active && msg.ts > 0) duration.textContent = elapsed(Date.now() - msg.ts);
+    // Scannable counts on the collapsed summary, so a reply reads without expanding it.
+    const think = reply.steps.reduce((n, step) => n + (step.kind === 'think' ? 1 : 0), 0);
+    const tools = reply.steps.reduce((n, step) => n + (step.kind === 'tool' ? 1 : 0), 0);
+    const parts = [];
+    if (think) parts.push(think + ' thinking');
+    if (tools) parts.push(tools + (tools === 1 ? ' tool' : ' tools'));
+    reply.counts.textContent = parts.join(' · ');
   }
 
   function paintSteps(reply) {
@@ -120,8 +135,15 @@ window.createActivityPanel = (names, agentKeys, formatTime) => {
       if (previous?.kind === step.kind && previous.ts === step.ts && previous.text === step.text && previous.markdown === markdown) return;
       const item = element('li', 'activity-step');
       item.dataset.kind = step.kind;
-      const heading = element('div', 'activity-step-heading', kinds[step.kind]);
-      if (step.ts > 0 && reply.msg.ts > 0) heading.append(element('span', 'when', elapsed(step.ts - reply.msg.ts)));
+      const heading = element('div', 'activity-step-heading');
+      heading.append(element('span', 'activity-step-kind', kinds[step.kind]));
+      const meta = element('span', 'activity-step-meta');
+      if (step.ts > 0 && reply.msg.ts > 0) meta.append(element('span', 'when', elapsed(step.ts - reply.msg.ts)));
+      // How long this step took: the gap to the next step, or to the reply finishing.
+      const nextStep = steps[index + 1];
+      const end = nextStep && nextStep.ts > 0 ? nextStep.ts : (reply.msg.doneTs > 0 ? reply.msg.doneTs : 0);
+      if (step.ts > 0 && end > step.ts) meta.append(element('span', 'dur', '+' + elapsed(end - step.ts)));
+      heading.append(meta);
       const content = element('div', 'activity-step-text');
       if (step.kind === 'think' && markdown) {
         content.classList.add('txt');
@@ -143,12 +165,17 @@ window.createActivityPanel = (names, agentKeys, formatTime) => {
     const label = element('strong', '', names[msg.who]);
     const state = element('span', 'activity-reply-state');
     const duration = element('span', 'activity-elapsed');
-    summary.append(label, element('span', 'when', msg.ts > 0 ? formatTime(msg.ts) : ''), state, duration);
+    const counts = element('span', 'activity-reply-counts');
+    const copy = element('button', 'activity-copy', 'Copy');
+    copy.type = 'button';
+    copy.title = 'Copy this reply’s activity';
+    summary.append(label, element('span', 'when', msg.ts > 0 ? formatTime(msg.ts) : ''), counts, state, duration, copy);
     const reply = {
-      msg, details, state, duration, steps: savedSteps(msg), painted: [],
+      msg, details, state, duration, counts, steps: savedSteps(msg), painted: [],
       empty: element('p', 'activity-empty'),
       list: element('ol', 'activity-steps')
     };
+    copy.addEventListener('click', event => { event.preventDefault(); event.stopPropagation(); copyTrace(reply, copy); });
     details.append(summary, reply.empty, reply.list);
     details.addEventListener('toggle', () => { if (details.open && panel.open) paintSteps(reply); });
     details.dataset.model = msg.who;

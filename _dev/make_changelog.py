@@ -78,7 +78,7 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Segoe", 8)
     canvas.setFillColor(GREY)
-    canvas.drawString(0.75 * inch, 0.5 * inch, "XenoStudio Change Notes · v1.0.0 → v1.5.12")
+    canvas.drawString(0.75 * inch, 0.5 * inch, "XenoStudio Change Notes · v1.0.0 → v1.5.13")
     canvas.drawRightString(letter[0] - 0.75 * inch, 0.5 * inch, f"Page {doc.page}")
     canvas.setStrokeColor(LINE)
     canvas.line(0.75 * inch, 0.65 * inch, letter[0] - 0.75 * inch, 0.65 * inch)
@@ -93,7 +93,7 @@ story += [
     P("XenoStudio", s_title),
     P("Change Notes: every change from the fork to today", s_sub),
     Spacer(1, 4),
-    P("Covers v1.0.0 (2026-11-01) through v1.5.12 (2026-11-25)", s_meta),
+    P("Covers v1.0.0 (2026-11-01) through v1.5.13 (2026-12-15)", s_meta),
     Spacer(1, 10),
     P("Version summary", s_h1),
     table([
@@ -123,6 +123,7 @@ story += [
         ["1.5.10", "2026-11-20", "Claude", "Model and effort pickers in the chat window: live Codex model list, Claude effort levels, full reasoning ranges."],
         ["1.5.11", "2026-11-20", "Claude Desktop + Claude", "Bug fix: builds from source are self-contained again, so XenoStudio never asks for the .NET Desktop Runtime."],
         ["1.5.12", "2026-11-25", "Claude + Codex", "Activity panel under Chats: live AI status, and each reply's thinking, tool calls and retries in order."],
+        ["1.5.13", "2026-12-15", "Claude", "Activity panel: at-a-glance thinking/tool counts and a copy button on each reply, and per-step timing."],
     ], [0.6 * inch, 0.85 * inch, 1.05 * inch, W - 2.5 * inch]),
     Spacer(1, 8),
     P("Who did what: " + by("Claude") + " owns the C# backend (Settings.cs, Agents.cs, App/MainWindow) and did the web UI changes in 1.1.0 "
@@ -576,6 +577,16 @@ story += [
     P("Files: " + code("Agents.cs") + ", " + code("MainWindow.xaml.cs") + " (trace, status, chat routing), " + code("Settings.cs")
       + " (ShowThinking), " + code("web\\activity.js") + " (new), " + code("web\\app.js") + ", " + code("web\\index.html") + ", "
       + code("web\\settings.js") + ", " + code("web\\style.css") + ", " + code("docs\\ACTIVITY-BRIDGE.md") + " (new).", s_meta),
+    P("v1.5.13 · 2026-12-15 · Activity panel polish · " + by("Claude"), s_h1),
+    P("Read a reply's activity without opening it", s_h2),
+    *bullets([
+        "Each reply card now shows a <b>count of thinking steps and tool calls</b> on its header, so you can scan the whole chat's "
+        "activity without expanding every reply.",
+        "A <b>Copy</b> button on each reply copies its full activity (thinking summaries and tool calls, as Markdown) to the clipboard.",
+        "Every step now shows <b>how long it took</b> (+mm:ss) next to when it started, so it's clear where a reply spent its time.",
+    ]),
+    P("No settings changed and saved chats load unchanged; this is display only. "
+      "Files: " + code("web\\activity.js") + ", " + code("web\\style.css") + ".", s_meta),
     P("Files changed", s_h1),
     table([
         ["File", "Version", "What changed"],

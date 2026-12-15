@@ -104,6 +104,15 @@ body.light ::-webkit-scrollbar-thumb { background: #c4c4c4; }
 .activity-reply-summary strong { font-weight: 600; }
 .activity-reply-summary .when, .activity-step-heading .when { font: 11px var(--mono); color: var(--fg2); }
 .activity-reply-summary .activity-elapsed { margin-left: auto; }
+.activity-reply-counts { font: 11px var(--mono); color: var(--fg2); font-variant-numeric: tabular-nums; }
+.activity-reply-counts:empty { display: none; }
+.activity-copy {
+  margin-left: 6px; font: 10px var(--ui); padding: 1px 7px; border: 1px solid var(--border);
+  border-radius: 4px; background: var(--bg2); color: var(--fg2); cursor: pointer;
+}
+.activity-copy:hover { background: var(--hover); color: var(--fg); }
+.activity-step-meta { display: inline-flex; gap: 6px; align-items: baseline; }
+.activity-step-heading .dur { color: var(--fg2); font: 11px var(--mono); font-weight: 400; }
 .activity-reply-state { color: var(--fg2); font-size: 11px; }
 .activity-reply.failed .activity-reply-state { color: var(--err); }
 .activity-reply-state:empty, .activity-elapsed:empty, .activity-reply-summary .when:empty { display: none; }
