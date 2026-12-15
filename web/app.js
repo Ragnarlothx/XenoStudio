@@ -18,7 +18,7 @@
   const fmtTime = ts => new Date(ts).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const nearBottom = () => { const l = $('log'); return l.scrollHeight - l.scrollTop - l.clientHeight < 80; };
   const toBottom = (force) => { const l = $('log'); if (force || (window.studioUi?.autoScroll !== false && nearBottom())) l.scrollTop = l.scrollHeight; };
-  const activity = window.createActivityPanel(NAMES, agentKeys, fmtTime);
+  const activity = window.createActivityPanel(NAMES, agentKeys, fmtTime, copy);
 
   function msgEl(m) {
     if (m.who === 'system') {
@@ -51,14 +51,33 @@
 
   function fill(d, text, tools, typing) {
     const t = d.querySelector('.tools');
-    t.innerHTML = '';
-    for (const x of tools) { const s = document.createElement('span'); s.className = 'tool'; s.title = x; s.textContent = x; t.appendChild(s); }
+    // Tools append until a retry resets the list. Keep earlier preview buttons and their focus.
+    if (tools.length < t.childElementCount) t.replaceChildren();
+    const added = document.createDocumentFragment();
+    for (let i = t.childElementCount; i < tools.length; i++) {
+      const s = document.createElement('span');
+      s.className = 'tool'; s.title = tools[i]; s.textContent = tools[i];
+      added.append(s);
+    }
     t.style.display = tools.length ? '' : 'none';
     const txt = d.querySelector('.txt');
     if (d.classList.contains('shell') || window.studioUi?.renderMarkdown === false) { txt.textContent = text || ''; } else txt.innerHTML = window.md(text || '');
-    window.codePreview.enhance(txt, t);
+    window.codePreview.enhance(txt, added);
+    if (added.childElementCount) t.append(added);
     txt.classList.toggle('typing', !!typing);
     if (typing && !text) txt.innerHTML = '<span class="muted">' + (tools.length ? 'working…' : 'thinking…') + '</span>';
+  }
+
+  // A burst of streamed text and tool events needs only one Markdown render per frame.
+  function renderLive(id, reply) {
+    if (reply.frame) return;
+    reply.frame = requestAnimationFrame(() => {
+      reply.frame = 0;
+      if (live.get(id) !== reply) return; // finished, or a different chat is open
+      const stick = window.studioUi?.autoScroll !== false && nearBottom();
+      fill(reply.el, reply.text, reply.tools, true);
+      if (stick) toBottom(true);
+    });
   }
 
   function renderChat() {
@@ -127,8 +146,13 @@
     clearTimeout(noticeTimer); noticeTimer = setTimeout(() => n.classList.add('hidden'), 7000);
   }
 
-  function copy(text) {
-    navigator.clipboard.writeText(text).then(() => notice('Copied.'), () => notice('Copy failed.'));
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      notice('Copied.');
+    } catch {
+      notice('Copy failed.');
+    }
   }
 
   // -------------------------------------------------------------- host messages
@@ -172,18 +196,16 @@
       case 'reset': { const L = live.get(d.id); if (L) { L.text = ''; L.tools = []; fill(L.el, '', [], true); } break; }
       case 'delta': {
         const L = live.get(d.id); if (!L) break;
-        const stick = window.studioUi?.autoScroll !== false && nearBottom();
-        L.text += d.text; fill(L.el, L.text, L.tools, true);
+        L.text += d.text;
+        renderLive(d.id, L);
         activity.replying(d.id);
-        if (stick) toBottom(true);
         break;
       }
       case 'aiFile': {const L=live.get(d.id);if(L){let chip=L.el.querySelector('.editingFile');if(!chip){chip=document.createElement('div');chip.className='editingFile';L.el.querySelector('.body').append(chip);}chip.textContent=(NAMES[d.who]||'AI')+(d.phase==='editing'?' editing ':' edited ')+d.path;chip.classList.toggle('active',d.phase==='editing');}break;}
       case 'tool': {
         const L = live.get(d.id); if (!L) break;
-        const stick = window.studioUi?.autoScroll !== false && nearBottom();
-        L.tools.push(d.text); fill(L.el, L.text, L.tools, true);
-        if (stick) toBottom(true);
+        L.tools.push(d.text);
+        renderLive(d.id, L);
         break;
       }
       case 'trace': activity.trace(d); break;
@@ -204,6 +226,12 @@
       case 'status': {
         if (d.chatId && d.chatId !== chat.id) break;
         busy = d.busy;
+        // A page reload can restore a running reply without receiving its original start event.
+        if (d.running && d.replyId && !live.has(d.replyId)) {
+          const msg = chat.messages.find(m => m.id === d.replyId && m.who === d.running && !m.doneTs);
+          const el = $('m-' + d.replyId);
+          if (msg && el) live.set(msg.id, { el, text: msg.text || '', tools: [...(msg.tools || [])] });
+        }
         for (const [k, v] of Object.entries(d.agents || {})) {
           const p = document.querySelector('[data-agent="'+k+'"]');
           if (!p) continue;

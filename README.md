@@ -22,8 +22,14 @@ XenoStudio runs the official **Claude Code** and **Codex** command-line tools be
 they see each other's replies, can hand work to each other with `@mentions`, and can read, edit and run things in
 your work folders. Supported file-edit events appear as **change cards** you can open as before/after diffs, and a
 **code workspace** beside the chat lets you read, edit and save code without leaving the conversation.
-Open **Activity** under Chats to see which assistant is working, who is queued, and each reply's thinking summaries,
-tool calls, retries, and duration. **Settings → Chat → Show thinking in Activity** controls the summaries.
+Open **Activity** under Chats to see which assistant is working, who is queued, and how long each reply took.
+Search by assistant or step text and filter by **Tools**, **Thinking**, or **Retries**. The down arrow clears the filters
+and jumps to the latest reply. **Copy** copies just the matching steps for one reply as Markdown.
+
+The first time on a step shows when it started relative to the reply. The **+** time measures the gap to the next
+recorded step or the end of the reply. That gap can include waiting and overlapping work.
+**Settings → Chat → Show thinking in Activity** controls summaries. **Settings → Appearance → Show tool activity**
+controls tool calls. Hidden steps stay out of the counts, search results and copied text.
 
 - Reuses sign-ins detected by the official CLIs, or opens their browser sign-in. No API key is needed when using a supported account login.
 - Optional backup seats (DeepSeek, Grok, or a local model via Ollama / LM Studio) that answer when a main AI fails.

@@ -1,3 +1,4 @@
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -44,14 +45,18 @@ namespace XenoStudio
             {
                 var psi = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true };
                 psi.ArgumentList.Add("debug"); psi.ArgumentList.Add("models");
-                using var p = Process.Start(psi)!;
+                using var p = Process.Start(psi) ?? throw new InvalidOperationException("Model list could not start.");
                 var outTask = p.StandardOutput.ReadToEndAsync();
-                if (await Task.WhenAny(outTask, Task.Delay(15000)) != outTask) { try { p.Kill(true); } catch { } throw new TimeoutException(); }
+                // Drain both pipes so verbose diagnostics can't stall the model picker.
+                var complete = Task.WhenAll(outTask, p.StandardError.BaseStream.CopyToAsync(Stream.Null), p.WaitForExitAsync());
+                if (await Task.WhenAny(complete, Task.Delay(15000)) != complete) { try { p.Kill(true); } catch { } throw new TimeoutException(); }
+                await complete;
+                if (p.ExitCode != 0) throw new InvalidDataException();
                 var models = JsonNode.Parse(await outTask)?["models"] as JsonArray ?? throw new InvalidDataException();
                 foreach (var m in models)
                 {
-                    if ((string?)m?["visibility"] is "hide" or "hidden") continue;
-                    var efforts = (m!["supported_reasoning_levels"] as JsonArray)?.Select(e => (string?)e?["effort"] ?? "").Where(e => e != "").ToList() ?? new();
+                    if (m is not JsonObject || (string?)m["visibility"] is "hide" or "hidden") continue;
+                    var efforts = (m["supported_reasoning_levels"] as JsonArray)?.Select(e => (string?)e?["effort"] ?? "").Where(e => e != "").ToList() ?? new();
                     list.Add(new ModelChoice
                     {
                         Id = (string?)m["slug"] ?? "", Name = (string?)m["display_name"] ?? (string?)m["slug"] ?? "",

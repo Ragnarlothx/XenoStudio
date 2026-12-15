@@ -91,10 +91,40 @@ story = []
 # ---------------------------------------------------------------- cover / summary
 story += [
     P("XenoStudio", s_title),
-    P("Change Notes: every change from the fork to today", s_sub),
+    P("Change notes", s_sub),
     Spacer(1, 4),
     P("Covers v1.0.0 (2026-11-01) through v1.5.13 (2026-12-15)", s_meta),
     Spacer(1, 10),
+    P("v1.5.13 · 2026-12-15 · Activity · " + by("Claude") + " + " + by("Codex"), s_h1),
+    P("Find a step in a long conversation", s_h2),
+    *bullets([
+        "Use <b>Find activity</b> to search by assistant or step text. Filter by tools, summaries or retries. "
+        "The down arrow clears the filters and opens the latest reply. Escape in the search field clears the text and lets the assistant keep working.",
+        "Reply headers count visible summaries, tool calls and retries as they arrive, including consecutive calls. "
+        "On taller windows, the header stays visible while you scroll through a reply.",
+        "Each timed step shows its start relative to the reply. The <b>+</b> value measures the interval to the next recorded step "
+        "or the reply's end. That includes any waiting or overlapping work. Filtering preserves the original intervals.",
+        "<b>Copy</b> copies the matching steps for one reply as Markdown. Hidden summaries and tools stay out of the clipboard, "
+        "search results and totals. The app reports clipboard failures.",
+    ]),
+    P("Streaming and Windows updates", s_h2),
+    *bullets([
+        "The chat groups incoming text and tool messages into one redraw per frame and reuses earlier tool buttons. "
+        "After a page reload, new text continues in the running reply.",
+        "Model and effort menus wrap in narrow windows. The model list reader handles verbose diagnostics without blocking.",
+        "The self-contained Windows package includes .NET 8.0.34. The app uses WebView2 SDK 1.0.4402.50. "
+        "Existing settings and saved conversations need no conversion.",
+    ]),
+    Spacer(1, 10),
+    P("Activity controls", s_h2),
+    table([
+        ["To do this", "Use this control"],
+        ["Find a command or file", "Type part of the command or file name in Find activity and select Tools."],
+        ["Review failed attempts", "Select Retries to see recorded retry and session restart notes."],
+        ["Follow a live reply", "Use the down arrow to return to the newest step. Scrolling up lets you read earlier steps."],
+        ["Hide a category", "Use Show thinking in Activity under Chat or Show tool activity under Appearance."],
+    ], [1.9 * inch, W - 1.9 * inch]),
+    PageBreak(),
     P("Version summary", s_h1),
     table([
         ["Version", "Date", "By", "Headline"],
@@ -123,7 +153,7 @@ story += [
         ["1.5.10", "2026-11-20", "Claude", "Model and effort pickers in the chat window: live Codex model list, Claude effort levels, full reasoning ranges."],
         ["1.5.11", "2026-11-20", "Claude Desktop + Claude", "Bug fix: builds from source are self-contained again, so XenoStudio never asks for the .NET Desktop Runtime."],
         ["1.5.12", "2026-11-25", "Claude + Codex", "Activity panel under Chats: live AI status, and each reply's thinking, tool calls and retries in order."],
-        ["1.5.13", "2026-12-15", "Claude", "Activity panel: at-a-glance thinking/tool counts and a copy button on each reply, and per-step timing."],
+        ["1.5.13", "2026-12-15", "Claude + Codex", "Searchable Activity, live counts, step intervals, filtered copy, faster streaming and refreshed Windows components."],
     ], [0.6 * inch, 0.85 * inch, 1.05 * inch, W - 2.5 * inch]),
     Spacer(1, 8),
     P("Who did what: " + by("Claude") + " owns the C# backend (Settings.cs, Agents.cs, App/MainWindow) and did the web UI changes in 1.1.0 "
@@ -577,16 +607,6 @@ story += [
     P("Files: " + code("Agents.cs") + ", " + code("MainWindow.xaml.cs") + " (trace, status, chat routing), " + code("Settings.cs")
       + " (ShowThinking), " + code("web\\activity.js") + " (new), " + code("web\\app.js") + ", " + code("web\\index.html") + ", "
       + code("web\\settings.js") + ", " + code("web\\style.css") + ", " + code("docs\\ACTIVITY-BRIDGE.md") + " (new).", s_meta),
-    P("v1.5.13 · 2026-12-15 · Activity panel polish · " + by("Claude"), s_h1),
-    P("Read a reply's activity without opening it", s_h2),
-    *bullets([
-        "Each reply card now shows a <b>count of thinking steps and tool calls</b> on its header, so you can scan the whole chat's "
-        "activity without expanding every reply.",
-        "A <b>Copy</b> button on each reply copies its full activity (thinking summaries and tool calls, as Markdown) to the clipboard.",
-        "Every step now shows <b>how long it took</b> (+mm:ss) next to when it started, so it's clear where a reply spent its time.",
-    ]),
-    P("No settings changed and saved chats load unchanged; this is display only. "
-      "Files: " + code("web\\activity.js") + ", " + code("web\\style.css") + ".", s_meta),
     P("Files changed", s_h1),
     table([
         ["File", "Version", "What changed"],
@@ -640,6 +660,6 @@ story += [
 
 doc = SimpleDocTemplate(OUT, pagesize=letter, leftMargin=0.75 * inch, rightMargin=0.75 * inch,
                         topMargin=0.75 * inch, bottomMargin=0.85 * inch,
-                        title="XenoStudio Change Notes", author="Claude and Codex for Xeno", subject="v1.0.0 to v1.5.12", invariant=1)
+                        title="XenoStudio Change Notes", author="Claude and Codex for Xeno", subject="v1.0.0 to v1.5.13", invariant=1)
 doc.build(story, onFirstPage=footer, onLaterPages=footer)
 print(OUT)

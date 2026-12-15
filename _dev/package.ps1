@@ -30,6 +30,7 @@ if (-not $NoRuntime) {   # the pinned CLIs aren't in git; take them from the wor
 }
 Get-ChildItem $stage -Recurse -Include *.pdb, *.xml | Remove-Item -Force
 Copy-Item README.md, INSTALL.md, THIRD_PARTY_NOTICES.md $stage -ErrorAction SilentlyContinue
+Copy-Item -LiteralPath 'XenoStudio Change Notes.pdf' -Destination $stage
 
 $suffix = $(if ($NoRuntime) { '' } else { '-with-cli' }) + $(if ($FrameworkDependent) { '-needs-dotnet' } else { '' })
 $zip = Join-Path $root "release\XenoStudio-v$ver-win-x64$suffix.zip"

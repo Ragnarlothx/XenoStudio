@@ -28,13 +28,25 @@
         <summary class="activity-heading"><span>Activity</span><span id="activityHeadline" role="status">Idle</span></summary>
         <ul id="activityModels" aria-label="Assistant status"></ul>
         <p id="activityQueue" role="status" hidden></p>
+        <div class="activity-controls">
+          <input id="activitySearch" type="search" aria-label="Search activity by step or assistant" placeholder="Find activity" autocomplete="off" spellcheck="false">
+          <select id="activityFilter" aria-label="Activity step type">
+            <option value="all">All steps</option>
+            <option value="tool">Tools</option>
+            <option value="think">Thinking</option>
+            <option value="retry">Retries</option>
+          </select>
+          <button type="button" id="activityLatest" title="Clear filters and jump to the latest reply" aria-label="Jump to latest activity">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v9m-4-4 4 4 4-4M3 14h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
         <div id="activityLog" role="region" aria-label="Reply activity" tabindex="0"></div>
       </details>
     </aside>
 
     <section id="center">
       <div id="log"></div>
-      <div id="notice" class="hidden"></div>
+      <div id="notice" class="hidden" role="status"></div>
       <div id="composer">
         <div id="targets">
           <span class="muted">Send to</span>
